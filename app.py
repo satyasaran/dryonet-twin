@@ -569,7 +569,7 @@ with tabs[6]:
         code = secret("AI_ACCESS_CODE")
         unlocked = (not code) or st.session_state.get("ai_unlocked", False)
         if code and not unlocked:
-            entered = st.text_input("Access code for the AI assistant", type="password")
+            entered = st.text_input("Access code for the AI assistant (Please type: dryonet2026)", type="password")
             if entered:
                 if entered == str(code):
                     st.session_state["ai_unlocked"] = unlocked = True
@@ -662,7 +662,7 @@ with tabs[7]:
     ca.image(os.path.join(ASSETS, "network.jpg"), width="stretch")
     cb.image(os.path.join(ASSETS, "physics.jpg"), width="stretch")
     st.markdown(f"""
-**Model.** Hybrid physics-informed DeepONet (Das, Changdar, Mukhopadhyay and De). For each input the closures
+**Model.** Hybrid physics-informed DeepONet. For each input the closures
 (heat and mass transfer coefficients, equilibrium moisture) and an analytic reference (moisture boundary layer in a
 temperature-dependent diffusion clock, coupled to a lumped energy balance) are computed; a DeepONet with
 {tw.META['N_PARAMS']:,} weights adds a correction trained only on the residuals of the coupled heat and moisture

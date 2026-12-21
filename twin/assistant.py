@@ -106,34 +106,86 @@ def _contents(messages):
             for m in messages]
 
 
+TRANSIENT = ("503", "unavailable", "high demand", "overloaded", "500", "internal", "deadline", "timeout",
+             "429", "resource_exhausted", "quota", "rate limit")
+NOT_FOUND = ("404", "not found", "not_found", "is not supported")
+
+
+def _kind(err):
+    msg = str(err).lower()
+    if any(k in msg for k in NOT_FOUND):
+        return "missing"
+    if any(k in msg for k in TRANSIENT):
+        return "busy"
+    return "other"
+
+
 class Assistant:
-    def __init__(self, client, models=DEFAULT_MODELS):
+    """Calls Gemini with retries: a busy or missing model is retried, then the next Flash-Lite model is tried."""
+
+    def __init__(self, client, models=DEFAULT_MODELS, retries=2, wait_s=2.0):
         self.client = client
-        self.models = list(models)
+        self.models = list(dict.fromkeys(models))
         self.calls = 0
+        self.retries, self.wait_s = retries, wait_s
+
+    def _use(self, i):
+        if i:                                            # remember the model that worked
+            self.models = self.models[i:] + self.models[:i]
+
+    @staticmethod
+    def _fail(last):
+        if _kind(last) == "busy":
+            return RuntimeError("Gemini is very busy right now (high demand or the free-tier limit was reached). "
+                                "Please wait a minute and try again.")
+        return RuntimeError(f"Gemini request failed: {last}")
 
     def _generate(self, system, messages, json_mode=False, temperature=0.3):
+        import time
         last = None
         for i, model in enumerate(self.models):
-            try:
-                self.calls += 1
-                r = self.client.models.generate_content(model=model, contents=_contents(messages),
-                                                        config=_config(system, json_mode, temperature))
-                if i:                                    # remember the model that worked
-                    self.models = self.models[i:] + self.models[:i]
-                return (r.text or "").strip()
-            except Exception as e:                      # noqa: BLE001  (try the next model on any API error)
-                last = e
-                if "not found" not in str(e).lower() and "404" not in str(e):
-                    break
-        raise RuntimeError(f"Gemini request failed: {last}")
+            for attempt in range(self.retries + 1):
+                try:
+                    self.calls += 1
+                    r = self.client.models.generate_content(model=model, contents=_contents(messages),
+                                                            config=_config(system, json_mode, temperature))
+                    self._use(i)
+                    return (r.text or "").strip()
+                except Exception as e:                  # noqa: BLE001
+                    last, kind = e, _kind(e)
+                    if kind == "other":
+                        raise self._fail(e)
+                    if kind == "missing" or attempt == self.retries:
+                        break                            # next model
+                    time.sleep(self.wait_s * (2 ** attempt))
+        raise self._fail(last)
 
     def _stream(self, system, messages, temperature=0.3):
-        self.calls += 1
-        for chunk in self.client.models.generate_content_stream(model=self.models[0], contents=_contents(messages),
-                                                                config=_config(system, False, temperature)):
-            if getattr(chunk, "text", None):
-                yield chunk.text
+        import time
+        last = None
+        for i, model in enumerate(self.models):
+            for attempt in range(self.retries + 1):
+                started = False
+                try:
+                    self.calls += 1
+                    for chunk in self.client.models.generate_content_stream(
+                            model=model, contents=_contents(messages), config=_config(system, False, temperature)):
+                        if getattr(chunk, "text", None):
+                            started = True
+                            yield chunk.text
+                    self._use(i)
+                    return
+                except Exception as e:                  # noqa: BLE001
+                    if started:                          # part of the answer is already shown: stop cleanly
+                        yield "\n\n*(The answer was cut off because Gemini became unavailable. Please ask again.)*"
+                        return
+                    last, kind = e, _kind(e)
+                    if kind == "other":
+                        raise self._fail(e)
+                    if kind == "missing" or attempt == self.retries:
+                        break
+                    time.sleep(self.wait_s * (2 ** attempt))
+        raise self._fail(last)
 
     # ---------------------------------------------------------- agents
     def analyse(self, ctx):

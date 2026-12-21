@@ -229,7 +229,7 @@ grad_end = max_gradient(res["pts_mm"], res["tri"], res["M"][-1])
 # ------------------------------------------------------------------ header
 st.markdown(f"""
 <div class="hero">
-  <h1>DryONet · Physics-informed and agentic AI digital twin for rice-grain drying</h1>
+  <h1>DryONet · Agentic AI-assisted digital twin of rice-grain drying/h1>
   <p>Internal <b>temperature</b> and <b>moisture</b> of a rice kernel during convective drying, predicted by a
   physics-informed deep operator trained only on the governing heat and mass transfer equations. Change the grain,
   the drying air or the initial moisture on the left; ask the Agentic AI assistant to interpret the results.</p>

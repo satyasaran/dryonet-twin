@@ -1,0 +1,86 @@
+/* ---------- hero header ---------- */
+.hero {
+  background: linear-gradient(135deg, #0F3D3E 0%, #1F6F78 55%, #3C8D5A 100%);
+  border-radius: 18px; padding: 26px 32px 22px; margin: 0 0 16px 0;
+  box-shadow: 0 10px 24px rgba(15, 61, 62, .28), inset 0 1px 0 rgba(255, 255, 255, .25);
+  position: relative; overflow: hidden;
+}
+.hero::after {               /* soft light sweep for depth */
+  content: ""; position: absolute; top: -60%; right: -10%; width: 55%; height: 220%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0));
+  transform: rotate(18deg); pointer-events: none;
+}
+.hero h1 {
+  color: #FFFFFF; font-size: 2.3rem; font-weight: 800; letter-spacing: .2px; margin: 0; padding: 0;
+  text-shadow: 0 1px 0 #0C3334, 0 2px 0 #0A2C2D, 0 3px 0 #082526, 0 4px 0 #061F20, 0 8px 14px rgba(0, 0, 0, .35);
+}
+.hero p { color: #E3F1EE; margin: .5rem 0 0; font-size: 1.02rem; max-width: 980px; }
+.hero .badge {
+  display: inline-block; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .35);
+  color: #FFFFFF; padding: 3px 11px; border-radius: 999px; font-size: .78rem; margin: 12px 6px 0 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+
+/* ---------- tabs as raised, colour-coded buttons (works with old and new Streamlit tab markup) ---------- */
+.stTabs [role="tablist"] { gap: 9px; flex-wrap: wrap; padding: 4px 2px 12px; border-bottom: none !important;
+  box-shadow: none !important; }
+.stTabs [role="tablist"]::before, .stTabs [role="tablist"]::after,
+.stTabs [role="tab"]::before, .stTabs [role="tab"]::after { display: none !important; }
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
+.stTabs [role="tab"] {
+  height: auto; padding: 9px 16px; border-radius: 12px; border: none !important; background: var(--tabc);
+  box-shadow: 0 4px 0 var(--tabd), 0 7px 12px rgba(0, 0, 0, .14), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; filter: saturate(.8) brightness(.98);
+  cursor: pointer; margin: 0;
+}
+.stTabs [role="tab"], .stTabs [role="tab"] p, .stTabs [role="tab"] span, .stTabs [role="tab"] div {
+  color: #FFFFFF !important; font-weight: 600; font-size: .92rem; }
+.stTabs [role="tab"]:hover { transform: translateY(-2px); filter: none;
+  box-shadow: 0 6px 0 var(--tabd), 0 10px 16px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .4); }
+.stTabs [role="tab"][aria-selected="true"] { transform: translateY(3px); filter: none;
+  box-shadow: 0 1px 0 var(--tabd), inset 0 3px 7px rgba(0, 0, 0, .28); }
+.stTabs [role="tab"]:nth-child(1) { --tabc: linear-gradient(180deg, #2A8E97, #1F6F78); --tabd: #134A50; }
+.stTabs [role="tab"]:nth-child(2) { --tabc: linear-gradient(180deg, #CC6A3B, #A8502A); --tabd: #73361C; }
+.stTabs [role="tab"]:nth-child(3) { --tabc: linear-gradient(180deg, #5468C9, #3949AB); --tabd: #26327A; }
+.stTabs [role="tab"]:nth-child(4) { --tabc: linear-gradient(180deg, #2F86C6, #1E6FA8); --tabd: #134B73; }
+.stTabs [role="tab"]:nth-child(5) { --tabc: linear-gradient(180deg, #43A047, #2E7D32); --tabd: #1D5420; }
+.stTabs [role="tab"]:nth-child(6) { --tabc: linear-gradient(180deg, #607D8B, #455A64); --tabd: #2C3A41; }
+.stTabs [role="tab"]:nth-child(7) { --tabc: linear-gradient(180deg, #9C3FC0, #7B1FA2); --tabd: #4F136A; }
+.stTabs [role="tab"]:nth-child(8) { --tabc: linear-gradient(180deg, #8D7A45, #6D5D2E); --tabd: #463C1D; }
+
+/* ---------- buttons ---------- */
+.stButton > button, .stFormSubmitButton > button {
+  background: linear-gradient(180deg, #2FA191 0%, #1F6F78 100%); color: #FFFFFF; border: none;
+  border-radius: 12px; padding: .55rem 1.15rem; font-weight: 600;
+  box-shadow: 0 4px 0 #134A50, 0 8px 14px rgba(19, 74, 80, .25), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .1s ease, box-shadow .1s ease, filter .1s ease;
+}
+.stDownloadButton > button {
+  background: linear-gradient(180deg, #6573C7 0%, #3949AB 100%); color: #FFFFFF; border: none;
+  border-radius: 12px; padding: .5rem 1.05rem; font-weight: 600;
+  box-shadow: 0 4px 0 #26327A, 0 8px 14px rgba(38, 50, 122, .22), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .1s ease, box-shadow .1s ease, filter .1s ease;
+}
+.stButton > button p, .stDownloadButton > button p, .stFormSubmitButton > button p { color: #FFFFFF; }
+.stButton > button:hover, .stDownloadButton > button:hover, .stFormSubmitButton > button:hover {
+  transform: translateY(-1px); filter: brightness(1.07); color: #FFFFFF; border: none;
+}
+.stButton > button:active, .stDownloadButton > button:active, .stFormSubmitButton > button:active {
+  transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .35), inset 0 2px 6px rgba(0, 0, 0, .25);
+}
+.stButton > button:focus:not(:active), .stDownloadButton > button:focus:not(:active) { color: #FFFFFF; border: none; }
+
+/* ---------- metric cards ---------- */
+[data-testid="stMetric"] {
+  background: #FFFFFF; border: 1px solid #E1EBE8; border-radius: 14px; padding: 12px 16px;
+  box-shadow: 0 3px 0 #D3E1DD, 0 8px 16px rgba(15, 61, 62, .06);
+}
+
+/* ---------- sidebar ---------- */
+section[data-testid="stSidebar"] { background: linear-gradient(180deg, #F3F8F6 0%, #E7F0EC 100%); }
+
+/* ---------- AI report card ---------- */
+.st-key-ai_report {
+  background: #FFFFFF; border: 1px solid #E4E0F0; border-left: 6px solid #7B1FA2; border-radius: 14px;
+  padding: 4px 18px; box-shadow: 0 4px 0 #E2DAF0, 0 10px 18px rgba(79, 19, 106, .07);
+}
